@@ -1,0 +1,343 @@
+-- [[ 🔥 SHIVA UNIVERSAL CHAT + ORB AURA FINAL (DELTA VERSION) 🔥 ]] --
+
+local Players = game:GetService("Players")
+local LP = Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+local TS = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+
+-- 📡 REMOTE (FOR CHAT)
+local remote = game.ReplicatedStorage:FindFirstChild("ShivaChatEvent")
+if not remote then
+    remote = Instance.new("RemoteEvent")
+    remote.Name = "ShivaChatEvent"
+    remote.Parent = game.ReplicatedStorage
+end
+
+-- 🌫️ BLUR
+local blur = Lighting:FindFirstChild("ShivaBlur") or Instance.new("BlurEffect")
+blur.Name = "ShivaBlur"
+blur.Parent = Lighting
+blur.Size = 0
+
+-- GUI
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "ShivaUniversalChat"
+
+-- 🟦 MAIN
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0, 0, 0, 0)
+main.Position = UDim2.new(0.5, 0, 0.5, 0)
+main.AnchorPoint = Vector2.new(0.5,0.5)
+main.BackgroundColor3 = Color3.fromRGB(25,25,50)
+main.BackgroundTransparency = 0.25
+main.ClipsDescendants = true
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 20)
+Instance.new("UIStroke", main).Thickness = 3
+
+-- 🏷 TITLE
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1,0,0,35)
+title.BackgroundTransparency = 1
+title.Text = "SHIVA CHAT"
+title.TextColor3 = Color3.new(1,1,1)
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+
+-- 📑 CONTAINER
+local container = Instance.new("Frame", main)
+container.Size = UDim2.new(1,0,1,-35)
+container.Position = UDim2.new(0,0,0,35)
+container.BackgroundTransparency = 1
+container.ClipsDescendants = true
+
+-- 📄 PAGES
+local page1 = Instance.new("Frame", container)
+page1.Size = UDim2.new(1,0,1,0)
+page1.Position = UDim2.new(0,0,0,0)
+page1.BackgroundTransparency = 1
+
+local page2 = Instance.new("ScrollingFrame", container)
+page2.Size = UDim2.new(1,0,1,0)
+page2.Position = UDim2.new(1,0,0,0)
+page2.BackgroundTransparency = 1
+page2.ScrollBarThickness = 6
+page2.AutomaticCanvasSize = Enum.AutomaticSize.Y
+
+local page3 = Instance.new("Frame", container)
+page3.Size = UDim2.new(1,0,1,0)
+page3.Position = UDim2.new(2,0,0,0)
+page3.BackgroundTransparency = 1
+
+-- 🔁 SWITCH
+local switch = Instance.new("TextButton", main)
+switch.Size = UDim2.new(0,90,0,25)
+switch.Position = UDim2.new(1,-150,0,5)
+switch.Text = "THEMES >"
+switch.BackgroundColor3 = Color3.fromRGB(0,0,0)
+switch.TextColor3 = Color3.new(1,1,1)
+switch.Font = Enum.Font.GothamBold
+switch.TextScaled = true
+Instance.new("UICorner", switch)
+
+local pageIndex = 1
+
+switch.MouseButton1Click:Connect(function()
+ pageIndex += 1
+ if pageIndex > 3 then pageIndex = 1 end
+
+ if pageIndex == 1 then
+  switch.Text = "THEMES >"
+ else
+  switch.Text = "< BACK"
+ end
+
+ TS:Create(page1, TweenInfo.new(0.35), {Position = UDim2.new(-(pageIndex-1),0,0,0)}):Play()
+ TS:Create(page2, TweenInfo.new(0.35), {Position = UDim2.new(1-(pageIndex-1),0,0,0)}):Play()
+ TS:Create(page3, TweenInfo.new(0.35), {Position = UDim2.new(2-(pageIndex-1),0,0,0)}):Play()
+end)
+
+-- 💬 CHAT UI
+local chatBox = Instance.new("ScrollingFrame", page1)
+chatBox.Size = UDim2.new(1,-10,0.7,0)
+chatBox.Position = UDim2.new(0,5,0,5)
+chatBox.BackgroundTransparency = 1
+chatBox.AutomaticCanvasSize = Enum.AutomaticSize.Y
+chatBox.ScrollBarThickness = 5
+
+local layout = Instance.new("UIListLayout", chatBox)
+layout.Padding = UDim.new(0,6)
+
+local input = Instance.new("TextBox", page1)
+input.Size = UDim2.new(1,-90,0,35)
+input.Position = UDim2.new(0,5,1,-40)
+input.PlaceholderText = "Message..."
+input.BackgroundColor3 = Color3.fromRGB(40,40,80)
+input.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", input)
+
+local send = Instance.new("TextButton", page1)
+send.Size = UDim2.new(0,75,0,35)
+send.Position = UDim2.new(1,-80,1,-40)
+send.Text = "SEND"
+send.BackgroundColor3 = Color3.fromRGB(0,0,0)
+send.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", send)
+
+-- 🌈 RGB
+local rgbColor = Color3.new(1,0,0)
+task.spawn(function()
+ while true do
+  rgbColor = Color3.fromHSV(tick()%5/5,1,1)
+  task.wait(0.1)
+ end
+end)
+
+-- 🧠 MESSAGE
+local function createMessage(playerName, msg)
+ local text = Instance.new("TextLabel", chatBox)
+ text.Size = UDim2.new(1,-10,0,35)
+ text.BackgroundTransparency = 1
+ text.Font = Enum.Font.Gotham
+ text.TextScaled = true
+
+ if playerName == "ALONE_WX5" then
+  text.Text = "[CREATOR] "..playerName..": "..msg
+  task.spawn(function()
+   while text.Parent do
+    text.TextColor3 = rgbColor
+    task.wait(0.1)
+   end
+  end)
+ else
+  text.Text = playerName..": "..msg
+  text.TextColor3 = Color3.new(1,1,1)
+ end
+end
+
+-- 📥 RECEIVE
+remote.OnClientEvent:Connect(function(playerName, msg)
+ createMessage(playerName, msg)
+end)
+
+-- 📤 SEND
+send.MouseButton1Click:Connect(function()
+ if input.Text ~= "" then
+  createMessage(LP.Name, input.Text)
+
+  pcall(function()
+   remote:FireServer(input.Text)
+  end)
+
+  input.Text = ""
+ end
+end)
+
+-- 🎨 THEMES
+local themeLayout = Instance.new("UIListLayout", page2)
+themeLayout.Padding = UDim.new(0,8)
+
+local themes = {
+ Color3.fromRGB(0,255,100),
+ Color3.fromRGB(0,170,255),
+ Color3.fromRGB(255,255,255),
+ Color3.fromRGB(255,100,180),
+ Color3.fromRGB(255,140,0),
+ Color3.fromRGB(170,0,255)
+}
+
+for _,color in pairs(themes) do
+ local btn = Instance.new("TextButton", page2)
+ btn.Size = UDim2.new(0.8,0,0,35)
+ btn.BackgroundColor3 = color
+ Instance.new("UICorner", btn)
+
+ btn.MouseButton1Click:Connect(function()
+  main.BackgroundColor3 = color
+ end)
+end
+
+-- 💀 AURA (UNCHANGED)
+local auraBtn = Instance.new("TextButton", page3)
+auraBtn.Size = UDim2.new(0.8,0,0,40)
+auraBtn.Position = UDim2.new(0.1,0,0.1,0)
+auraBtn.Text = "GOD AURA : OFF"
+auraBtn.BackgroundColor3 = Color3.fromRGB(0,0,0)
+auraBtn.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", auraBtn)
+
+local auraOn = false
+local conn
+local core, aura, orbs = nil, nil, {}
+
+local function clear()
+ if conn then conn:Disconnect() end
+ for _,v in ipairs(orbs) do if v then v:Destroy() end end
+ if core then core:Destroy() end
+ if aura then aura:Destroy() end
+ orbs = {}
+end
+
+local function wave(parentPos)
+ local w = Instance.new("Part")
+ w.Shape = Enum.PartType.Ball
+ w.Size = Vector3.new(4,4,4)
+ w.Material = Enum.Material.Neon
+ w.Color = Color3.new(1,1,1)
+ w.Transparency = 0.5
+ w.Anchored = true
+ w.CanCollide = false
+ w.Position = parentPos
+ w.Parent = workspace
+
+ TS:Create(w, TweenInfo.new(1), {Size = Vector3.new(18,18,18), Transparency = 1}):Play()
+ Debris:AddItem(w,1)
+end
+
+local function startAura()
+ local char = LP.Character
+ if not char then return end
+ local hrp = char:WaitForChild("HumanoidRootPart")
+
+ core = Instance.new("Part", workspace)
+ core.Shape = Enum.PartType.Ball
+ core.Size = Vector3.new(6,6,6)
+ core.Anchored = true
+ core.Material = Enum.Material.SmoothPlastic
+ core.Color = Color3.fromRGB(10,10,10)
+ core.CanCollide = false
+
+ aura = Instance.new("Part", workspace)
+ aura.Shape = Enum.PartType.Ball
+ aura.Size = Vector3.new(10,10,10)
+ aura.Anchored = true
+ aura.Material = Enum.Material.Neon
+ aura.Color = Color3.fromRGB(170,0,255)
+ aura.Transparency = 0.65
+ aura.CanCollide = false
+
+ local light = Instance.new("PointLight", aura)
+ light.Color = aura.Color
+ light.Brightness = 5
+ light.Range = 20
+
+ for i=1,7 do
+  local o = Instance.new("Part", workspace)
+  o.Shape = Enum.PartType.Ball
+  o.Size = Vector3.new(1.8,1.8,1.8)
+  o.Material = Enum.Material.Neon
+  o.Color = Color3.new(0,0,0)
+  o.Anchored = true
+  o.CanCollide = false
+  table.insert(orbs,o)
+ end
+
+ local angle = 0
+
+ conn = RunService.RenderStepped:Connect(function()
+  if not auraOn then return end
+
+  local pos = hrp.Position + hrp.CFrame.LookVector * -6 + Vector3.new(0,2.5,0)
+  core.Position = pos
+  aura.Position = pos
+
+  angle += 0.03
+  local radius = 6
+
+  for i,orb in ipairs(orbs) do
+   local a = angle + (i*(math.pi*2/7))
+   orb.Position = pos + Vector3.new(math.cos(a)*radius, math.sin(a*2)*1.5, math.sin(a)*radius)
+  end
+ end)
+
+ task.spawn(function()
+  while auraOn and core.Parent do
+   wave(core.Position)
+   task.wait(0.2)
+  end
+ end)
+end
+
+auraBtn.MouseButton1Click:Connect(function()
+ auraOn = not auraOn
+
+ if auraOn then
+  auraBtn.Text = "GOD AURA : ON"
+  startAura()
+ else
+  auraBtn.Text = "GOD AURA : OFF"
+  clear()
+ end
+end)
+
+-- 🔘 TOGGLE
+local toggle = Instance.new("TextButton", gui)
+toggle.Size = UDim2.new(0,55,0,55)
+toggle.Position = UDim2.new(0,15,0.5,0)
+toggle.Text = "S"
+toggle.BackgroundColor3 = Color3.fromRGB(0,0,0)
+toggle.TextColor3 = Color3.fromRGB(0,255,150)
+toggle.Font = Enum.Font.GothamBold
+toggle.TextScaled = true
+Instance.new("UICorner", toggle).CornerRadius = UDim.new(1,0)
+
+local open = false
+
+toggle.MouseButton1Click:Connect(function()
+ open = not open
+
+ if open then
+  main.Visible = true
+  TS:Create(main, TweenInfo.new(0.35, Enum.EasingStyle.Back), {
+   Size = UDim2.new(0,420,0,300)
+  }):Play()
+  TS:Create(blur, TweenInfo.new(0.3), {Size = 8}):Play()
+ else
+  TS:Create(main, TweenInfo.new(0.3), {Size = UDim2.new(0,0,0,0)}):Play()
+  TS:Create(blur, TweenInfo.new(0.3), {Size = 0}):Play()
+ end
+end)
